@@ -63,6 +63,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _rule_selection(rule: str | None):
+    """Resolve --rule for the `rules` command; unknown ids exit 2, matching
+    the text path instead of raising a bare KeyError on the JSON path."""
+    if not rule:
+        return REGISTRY
+    item = RULES_BY_ID.get(rule.upper())
+    if item is None:
+        sys.stderr.write(f"nginxvet: unknown rule {rule!r}\n")
+        return None
+    return [item]
+
+
 def _print_rule(item) -> None:
     sys.stdout.write(f"{item.id}  {item.title}\n")
     sys.stdout.write(f"  severity: {item.severity} (score {item.score}/10)  pass: {item.stage}\n")
@@ -117,7 +129,9 @@ def main(argv: list[str] | None = None) -> int:
         return _print_effective(args.host, args)
     if args.command == "rules":
         if args.format == "json":
-            wanted = [RULES_BY_ID[args.rule]] if args.rule else REGISTRY
+            wanted = _rule_selection(args.rule)
+            if wanted is None:
+                return 2
             sys.stdout.write(json.dumps([item.__dict__ for item in wanted], indent=2) + "\n")
             return 0
         if args.rule:
