@@ -1,4 +1,5 @@
 # nginxvet
+[![ci](https://github.com/xuange-hu/nginxvet/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/nginxvet/actions/workflows/ci.yml)
 
 [![tests](https://img.shields.io/badge/tests-236-brightgreen)](https://github.com/xuange-hu/nginxvet/actions)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
