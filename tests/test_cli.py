@@ -139,8 +139,8 @@ def test_scan_expands_includes(tmp_path, capsys):
 
 
 def test_scan_missing_path_is_clean(tmp_path, capsys):
-    assert main(["scan", str(tmp_path / "gone.conf")]) == 0
-    assert "no findings" in capsys.readouterr().out
+    assert main(["scan", str(tmp_path / "gone.conf")]) == 2  # missing path is a usage error: exit 2, not a clean scan
+    assert "no such file or directory" in capsys.readouterr().err
 
 
 def test_rules_json_rejects_unknown_id_like_the_text_path(capsys):
