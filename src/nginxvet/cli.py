@@ -122,10 +122,25 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "scan":
-        return _emit(scan_paths(args.paths), args)
+        files, missing = collect(list(args.paths))
+        if missing:
+            for path in missing:
+                sys.stderr.write(f"nginxvet: no such file or directory: {path}\n")
+            return 2
+        if not files:
+            sys.stderr.write("nginxvet: no .conf files found under the given paths\n")
+            return 2
+        return _emit(scan_paths(files), args)
     if args.command == "demo":
         return _emit(run_demo(), args)
     if args.command == "effective":
+        files, missing = collect(list(args.paths))
+        if missing or not files:
+            for path in missing:
+                sys.stderr.write(f"nginxvet: no such file or directory: {path}\n")
+            if not missing:
+                sys.stderr.write("nginxvet: no .conf files found under the given paths\n")
+            return 2
         return _print_effective(args.host, args)
     if args.command == "rules":
         if args.format == "json":

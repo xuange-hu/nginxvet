@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .model import Block, ConfigFile, Directive, Finding, IncludeRecord, all_blocks, all_directives
+from .model import Block, ConfigFile, Directive, Finding, IncludeRecord, all_blocks, all_directives, ancestors
 from .resolve import (
     CORE_SECURITY_HEADERS,
     SECURITY_HEADERS,
@@ -681,6 +681,10 @@ def pass_crossfile(context: Context) -> list[Finding]:
         if not server.is_ssl:
             continue
         if _direct(server, "ssl_certificate"):
+            continue
+        # ssl_certificate is inherited from the enclosing http block, which is
+        # a legitimate nginx layout - only flag when no ancestor has one.
+        if any(_direct(ancestor, "ssl_certificate") for ancestor in ancestors(server)):
             continue
         anchor = _direct(server, "listen") or _direct(server, "ssl_protocols")
         out.append(
