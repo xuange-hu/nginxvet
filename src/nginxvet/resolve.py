@@ -231,6 +231,9 @@ def find_location(server: Block | None, path: str = "") -> Block | None:
         candidate = location.location_path or "/"
         if path.startswith(candidate) and (prefix is None or len(candidate) > len(prefix.location_path)):
             prefix = location
+    if prefix is not None and prefix.location_modifier == "^~":
+        # "^~" pins the longest prefix match: nginx skips the regex pass.
+        return prefix
     for location in locations:
         modifier = location.location_modifier
         if modifier not in ("~", "~*"):

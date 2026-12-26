@@ -146,6 +146,16 @@ def test_find_location_regex_overrides_prefix():
     assert find_location(server, "/index.php").location_path == "\\.php$"
 
 
+def test_find_location_caret_tilde_prefix():
+    server = _server("server { location / { root /a; } location ^~ /api/ { root /b; } }")
+    assert find_location(server, "/api/user").location_path == "/api/"
+
+
+def test_find_location_caret_tilde_stops_regex_pass():
+    server = _server("server { location ^~ /api/ { root /b; } location ~ \\.php$ { root /c; } }")
+    assert find_location(server, "/api/x.php").location_path == "/api/"
+
+
 def test_find_location_named():
     server = _server("server { location @fallback { return 404; } }")
     assert find_location(server, "@fallback").location_modifier == "@"

@@ -96,6 +96,18 @@ def test_hsts_only_server_still_missing_csp_and_frame(tmp_path):
     assert "NGV106" not in fired
 
 
+def test_cipher_exclusions_are_not_reported_as_offered(tmp_path):
+    # The canonical hardened list deletes weak suites with "!"; deleting a
+    # suite is the opposite of offering it.
+    text = "ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:!aNULL:!MD5:!RC4';"
+    assert "NGV104" not in _rules(_scan(tmp_path, text))
+
+
+def test_port_80_on_a_specific_address_needs_a_redirect(tmp_path):
+    assert "NGV116" in _rules(_scan(tmp_path, "server { listen *:80; }"))
+    assert "NGV116" in _rules(_scan(tmp_path, "server { listen 127.0.0.1:80; }"))
+
+
 def test_every_directive_rule_has_a_trigger():
     expected = set(TRIGGERS) | {"NGV106", "NGV107", "NGV108"}
     assert expected <= {item.id for item in REGISTRY}

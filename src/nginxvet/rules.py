@@ -334,7 +334,14 @@ def pass_directive(context: Context) -> list[Finding]:
     # NGV104
     weak_tokens = ("null", "export", "rc4", "3des", "des", "md5", "seed", "idea", "anon")
     for directive in (d for d in context.directives if d.key == "ssl_ciphers"):
-        lowered = " ".join(directive.args).lower()
+        # "!aNULL" / "-MD5" delete a suite from the list; they do not offer it.
+        offered = [
+            part
+            for arg in directive.args
+            for part in arg.replace(",", ":").split(":")
+            if part and part[0] not in "!-"
+        ]
+        lowered = " ".join(offered).lower()
         weak = [token for token in weak_tokens if token in lowered]
         if weak:
             out.append(_finding(_info("NGV104"), directive, f"weak cipher material present: {', '.join(weak)}"))
@@ -394,7 +401,7 @@ def pass_directive(context: Context) -> list[Finding]:
 
     # NGV116
     for server in context.servers:
-        port80 = [d for d in _direct(server, "listen") if d.args and d.args[0] in ("80", "0.0.0.0:80", "[::]:80")]
+        port80 = [d for d in _direct(server, "listen") if d.args and d.args[0].rsplit(":", 1)[-1] == "80"]
         if not port80:
             continue
         all_directives_in_server = list(server.directives())

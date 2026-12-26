@@ -82,11 +82,11 @@ class Block(Node):
 
     @property
     def location_modifier(self) -> str:
-        """``''`` for prefix locations, otherwise ``=``, ``~``, ``~*`` or ``@``."""
+        """``''`` for prefix locations, otherwise ``=``, ``~``, ``~*``, ``^~`` or ``@``."""
         if self.key != "location" or not self.args:
             return ""
         first = self.args[0]
-        if first in ("=", "~", "~*"):
+        if first in ("=", "~", "~*", "^~"):
             return first
         if first.startswith("@"):
             return "@"

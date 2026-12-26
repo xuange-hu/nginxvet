@@ -95,6 +95,12 @@ def test_parse_prefix_location_modifier_empty():
     assert config.roots[0].location_path == "/api/"
 
 
+def test_parse_caret_tilde_location():
+    config = parse("location ^~ /api/ { }")
+    assert config.roots[0].location_modifier == "^~"
+    assert config.roots[0].location_path == "/api/"
+
+
 def test_parse_parent_pointers():
     config = parse("http { server { listen 80; } }")
     server = config.roots[0].body[0]
