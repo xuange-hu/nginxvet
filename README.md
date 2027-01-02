@@ -7,6 +7,8 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![deps](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](https://github.com/xuange-hu/nginxvet/blob/main/pyproject.toml)
 
+**30-second pitch (copy-paste)**
+A zero-dependency nginx configuration auditor that runs anywhere Python runs. 37 deterministic rules across three passes, add_header inheritance traps exposed, evidence-first, MCP server.
 **零依赖、证据式的 nginx 配置安全审计器（中文优先 / Chinese-first）。**
 
 Most nginx linters read one directive at a time. nginxvet reads the *effective*
